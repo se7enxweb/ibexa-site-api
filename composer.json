@@ -26,8 +26,8 @@
         "composer/package-versions-deprecated": "^1.11"
     },
     "replace": {
-        "netgen/ezplatform-site-api": "*",
-        "netgen/ibexa-site-api": "*"
+        "netgen/ezplatform-site-api": "self.version",
+        "netgen/ibexa-site-api": "self.version"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -53,5 +53,10 @@
     },
     "config": {
         "allow-plugins": false
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-ibexa6": "8.0.x-dev"
+        }
     }
 }
