@@ -12,9 +12,9 @@
     "require": {
         "php": ">=8.4",
         "ext-dom": "*",
-        "ibexa/core": "^6.0",
-        "ibexa/http-cache": "^6.0",
-        "ibexa/fieldtype-richtext": "^6.0",
+        "se7enxweb/exponential-platform-dxp-core": "^6.0.0.2",
+        "se7enxweb/http-cache": "^6.0.0.1",
+        "se7enxweb/fieldtype-richtext": "^6.0.0.1",
         "se7enxweb/ibexa-search-extra": "^5.0",
         "twig/twig": "^3.22"
     },
