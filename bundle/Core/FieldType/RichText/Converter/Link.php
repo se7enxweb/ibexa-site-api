@@ -20,15 +20,14 @@ use Symfony\Component\Routing\RouterInterface;
 use function preg_match;
 use function sprintf;
 
-class Link implements Converter
+readonly class Link implements Converter
 {
     public function __construct(
-        private readonly Repository $repository,
-        private readonly LoadService $loadService,
-        private readonly RouterInterface $router,
-        private readonly LoggerInterface $logger = new NullLogger(),
-    ) {
-    }
+        private Repository $repository,
+        private LoadService $loadService,
+        private RouterInterface $router,
+        private LoggerInterface $logger = new NullLogger(),
+    ) {}
 
     public function convert(DOMDocument $xmlDoc): DOMDocument
     {
@@ -78,8 +77,8 @@ class Link implements Converter
             $hrefAttributeName = 'xlink:href';
 
             // For embeds set the resolved href to the separate attribute
-            // Original href needs to be preserved in order to generate link parameters
-            // This will need to change with introduction of UrlService and removal of URL link
+            // Original href needs to be preserved to generate link parameters
+            // This will need to change with the introduction of UrlService and removal of URL link
             // resolving in external storage
             if ($link->localName === 'ezlink') {
                 $hrefAttributeName = 'href_resolved';
@@ -93,16 +92,22 @@ class Link implements Converter
 
     private function loadContent(int $id): Content
     {
-        return $this->repository->sudo(
+        /** @var Content $content */
+        $content = $this->repository->sudo(
             fn (): Content => $this->loadService->loadContent($id),
         );
+
+        return $content;
     }
 
     private function loadLocation(int $id): Location
     {
-        return $this->repository->sudo(
+        /** @var Location $location */
+        $location = $this->repository->sudo(
             fn (): Location => $this->loadService->loadLocation($id),
         );
+
+        return $location;
     }
 
     private function generateUrlAliasForContentOrLocation(Content|Location $object, string $fragment): string

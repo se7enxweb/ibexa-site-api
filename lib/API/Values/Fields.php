@@ -13,7 +13,7 @@ use IteratorAggregate;
  *
  * @see \Netgen\IbexaSiteApi\API\Values\Field
  */
-abstract class Fields implements IteratorAggregate, ArrayAccess, Countable
+abstract class Fields implements IteratorAggregate, ArrayAccess, Countable, DebugInfo
 {
     /**
      * Return whether the collection contains a field with the given $identifier.
@@ -36,7 +36,7 @@ abstract class Fields implements IteratorAggregate, ArrayAccess, Countable
     abstract public function getFieldById(int $id): Field;
 
     /**
-     * Return first existing and non-empty field by the given $firstIdentifier and $identifiers.
+     * Return the first existing and non-empty field by the given $firstIdentifier and $identifiers.
      *
      * If no field is found in the Content, a surrogate field will be returned.
      * If all found fields are empty, the first found field will be returned.

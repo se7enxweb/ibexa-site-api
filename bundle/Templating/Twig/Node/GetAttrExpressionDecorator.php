@@ -8,13 +8,12 @@ use Netgen\IbexaSiteApi\Core\Site\Values\Fields;
 use Traversable;
 use Twig\Compiler;
 use Twig\Environment;
+use Twig\Extension\CoreExtension;
 use Twig\Extension\SandboxExtension;
 use Twig\Node\Expression\GetAttrExpression;
 use Twig\Node\Node;
 use Twig\Source;
 use Twig\Template;
-
-use function twig_get_attribute;
 
 final class GetAttrExpressionDecorator extends GetAttrExpression
 {
@@ -23,22 +22,32 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
     /** @noinspection PhpMissingParentConstructorInspection */
     public function __construct(
         private readonly GetAttrExpression $decoratedExpression,
-    ) {
-    }
+    ) {}
 
     public function __toString(): string
     {
         return $this->decoratedExpression->__toString();
     }
 
+    public function enableDefinedTest(): void
+    {
+        $this->decoratedExpression->enableDefinedTest();
+    }
+
+    public function isDefinedTestEnabled(): bool
+    {
+        return $this->decoratedExpression->isDefinedTestEnabled();
+    }
+
     public function compile(Compiler $compiler): void
     {
         $env = $compiler->getEnvironment();
+        $arrayAccessSandbox = false;
 
         // optimize array calls
         if (
             $this->getAttribute('optimizable')
-            && !$this->getAttribute('is_defined_test')
+            && !$this->isDefinedTestEnabled()
             && $this->getAttribute('type') === Template::ARRAY_CALL
             && (!$env->isStrictVariables() || $this->getAttribute('ignore_strict_check'))
         ) {
@@ -47,19 +56,36 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
                 ->raw('((' . $var . ' = ')
                 ->subcompile($this->getNode('node'))
                 ->raw(') && is_array(')
-                ->raw($var)
+                ->raw($var);
+
+            if (!$env->hasExtension(SandboxExtension::class)) {
+                $compiler
+                    ->raw(') || ')
+                    ->raw($var)
+                    ->raw(' instanceof ArrayAccess ? (')
+                    ->raw($var)
+                    ->raw('[')
+                    ->subcompile($this->getNode('attribute'))
+                    ->raw('] ?? null) : null)');
+
+                return;
+            }
+
+            $arrayAccessSandbox = true;
+
+            $compiler
                 ->raw(') || ')
                 ->raw($var)
-                ->raw(' instanceof ArrayAccess ? (')
+                ->raw(' instanceof ArrayAccess && in_array(')
+                ->raw($var.'::class')
+                ->raw(', CoreExtension::ARRAY_LIKE_CLASSES, true) ? (')
                 ->raw($var)
                 ->raw('[')
                 ->subcompile($this->getNode('attribute'))
-                ->raw('] ?? null) : null)');
-
-            return;
+                ->raw('] ?? null) : ');
         }
 
-        $compiler->raw(self::class . '::twig_get_attribute($this->env, $this->source, ');
+        $compiler->raw(self::class . '::twigGetAttribute($this->env, $this->source, ');
 
         if ($this->getAttribute('ignore_strict_check')) {
             $this->getNode('node')->setAttribute('ignore_strict_check', true);
@@ -78,11 +104,15 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
 
         $compiler->raw(', ')
             ->repr($this->getAttribute('type'))
-            ->raw(', ')->repr($this->getAttribute('is_defined_test'))
+            ->raw(', ')->repr($this->isDefinedTestEnabled())
             ->raw(', ')->repr($this->getAttribute('ignore_strict_check'))
             ->raw(', ')->repr($env->hasExtension(SandboxExtension::class))
             ->raw(', ')->repr($this->getNode('node')->getTemplateLine())
             ->raw(')');
+
+        if ($arrayAccessSandbox) {
+            $compiler->raw(')');
+        }
     }
 
     public function getTemplateLine(): int
@@ -100,9 +130,9 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
         return $this->decoratedExpression->hasAttribute($name);
     }
 
-    public function getAttribute(string $name)
+    public function getAttribute($name, $default = null)
     {
-        return $this->decoratedExpression->getAttribute($name);
+        return $this->decoratedExpression->getAttribute($name, $default);
     }
 
     public function setAttribute(string $name, $value): void
@@ -145,6 +175,16 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
         return $this->decoratedExpression->getIterator();
     }
 
+    /**
+     * Twig 3.31 traverses nodes through getNodes() instead of getIterator().
+     *
+     * @return array<string|int, Node>
+     */
+    public function getNodes(): array
+    {
+        return $this->decoratedExpression->getNodes();
+    }
+
     public function getTemplateName(): ?string
     {
         return $this->decoratedExpression->getTemplateName();
@@ -167,20 +207,20 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
      * @param bool $sandboxed
      * @param int $lineno
      */
-    public static function twig_get_attribute(
+    public static function twigGetAttribute(
         Environment $env,
         Source $source,
         mixed $object,
         mixed $item,
         array $arguments = [],
-        $type = 'any',
+        $type = Template::ANY_CALL,
         $isDefinedTest = false,
         $ignoreStrictCheck = false,
         $sandboxed = false,
         $lineno = -1,
     ) {
         if (!$object instanceof Fields) {
-            return twig_get_attribute(
+            return CoreExtension::getAttribute(
                 $env,
                 $source,
                 $object,

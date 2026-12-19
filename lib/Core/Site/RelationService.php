@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Netgen\IbexaSiteApi\Core\Site;
 
 use Exception;
+use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Netgen\IbexaSearchExtra\API\Values\Content\Query\Criterion\Visible;
 use Netgen\IbexaSiteApi\API\RelationService as RelationServiceInterface;
 use Netgen\IbexaSiteApi\API\Site as SiteInterface;
 use Netgen\IbexaSiteApi\API\Values\Content;
@@ -37,8 +41,7 @@ class RelationService implements RelationServiceInterface
         private readonly SiteInterface $site,
         private readonly RelationResolverRegistry $relationResolverRegistry,
         private readonly LoggerInterface $logger,
-    ) {
-    }
+    ) {}
 
     public function loadFieldRelation(
         Content $content,
@@ -138,6 +141,69 @@ class RelationService implements RelationServiceInterface
         }
 
         return $locations;
+    }
+
+    public function loadReverseFieldRelations(
+        Content $content,
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        ?int $limit = null,
+    ): array {
+        $query = new Query();
+
+        $criteria = [
+            new Criterion\FieldRelation($fieldDefinitionIdentifier, Criterion\Operator::IN, [$content->id])
+        ];
+
+        if (count($contentTypeIdentifiers) > 0) {
+            $criteria[] = new Criterion\ContentTypeIdentifier($contentTypeIdentifiers);
+        }
+
+        if (!$this->site->getSettings()->showHiddenItems) {
+            $criteria[] = new Visible(true);
+        }
+
+        $query->filter = new Criterion\LogicalAnd($criteria);
+
+        if ($limit !== null && $limit > 0) {
+            $query->limit = $limit;
+        }
+
+        $result = $this->site->getFilterService()->filterContent($query);
+
+        return $this->extractContentItems($result);
+    }
+
+    public function loadReverseFieldRelationLocations(
+        Content $content,
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        ?int $limit = null,
+    ): array {
+        $query = new LocationQuery();
+
+        $criteria = [
+            new Criterion\FieldRelation($fieldDefinitionIdentifier, Criterion\Operator::IN, [$content->id]),
+            new Criterion\Location\IsMainLocation(Criterion\Location\IsMainLocation::MAIN),
+        ];
+
+        if (count($contentTypeIdentifiers) > 0) {
+            $criteria[] = new Criterion\ContentTypeIdentifier($contentTypeIdentifiers);
+        }
+
+        if (!$this->site->getSettings()->showHiddenItems) {
+            $criteria[] = new Visible(true);
+        }
+
+        $query->filter = new Criterion\LogicalAnd($criteria);
+
+        if ($limit !== null && $limit > 0) {
+            $query->limit = $limit;
+        }
+
+        $result = $this->site->getFilterService()->filterLocations($query);
+
+        return $this->extractLocations($result);
     }
 
     /**

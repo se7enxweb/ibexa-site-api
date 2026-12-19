@@ -12,7 +12,7 @@ use Netgen\IbexaSiteApi\API\Values\Field as APIField;
 
 final class Field extends APIField
 {
-    protected int $id;
+    protected ?int $id;
     protected string $fieldDefIdentifier;
     protected Value $value;
     protected string $languageCode;
@@ -43,5 +43,23 @@ final class Field extends APIField
     public function isSurrogate(): bool
     {
         return $this->isSurrogate;
+    }
+
+    public function getDebugInfo(): array
+    {
+        return [
+            'id' => $this->id,
+            'contentId' => $this->content->id,
+            'fieldDefIdentifier' => $this->fieldDefIdentifier,
+            'fieldTypeIdentifier' => $this->fieldTypeIdentifier,
+            'languageCode' => $this->languageCode,
+            'name' => $this->name,
+            'description' => $this->description,
+            'isEmpty' => $this->isEmpty,
+            'isSurrogate' => $this->isSurrogate,
+            'content' => $this->content,
+            'innerFieldDefinition' => $this->innerFieldDefinition,
+            'value' => $this->value,
+        ];
     }
 }

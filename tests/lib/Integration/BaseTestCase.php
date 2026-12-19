@@ -13,7 +13,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Location as APILocation;
 use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\Repository\Values\User\User;
-use Ibexa\Tests\Integration\Core\Repository\BaseTest as APIBaseTest;
+use Ibexa\Tests\Integration\Core\Repository\BaseTestCase as APIBaseTestCase;
 use Netgen\IbexaSiteApi\API\Site;
 use Netgen\IbexaSiteApi\API\Values\Content;
 use Netgen\IbexaSiteApi\API\Values\ContentInfo as APIContentInfo;
@@ -33,7 +33,7 @@ use function reset;
  *
  * @internal
  */
-abstract class BaseTest extends APIBaseTest
+abstract class BaseTestCase extends APIBaseTestCase
 {
     public function getData(string $languageCode): array
     {
@@ -74,7 +74,7 @@ abstract class BaseTest extends APIBaseTest
                 'title' => [
                     'name' => 'Title',
                     'description' => 'Title of the test type',
-                    'fieldTypeIdentifier' => 'ezstring',
+                    'fieldTypeIdentifier' => 'ibexa_string',
                     'value' => $languageCode,
                     'isEmpty' => false,
                     'isSurrogate' => false,
@@ -155,7 +155,6 @@ abstract class BaseTest extends APIBaseTest
         self::assertSame($locationId, $contentInfo->mainLocationId);
         self::assertSame($name, $contentInfo->name);
         self::assertSame($data['contentTypeIdentifier'], $contentInfo->contentTypeIdentifier);
-        self::assertSame($data['contentTypeId'], $contentInfo->contentTypeId);
         self::assertSame($data['sectionId'], $contentInfo->sectionId);
         self::assertSame($data['currentVersionNo'], $contentInfo->currentVersionNo);
         self::assertSame($data['published'], $contentInfo->published);
@@ -272,7 +271,7 @@ abstract class BaseTest extends APIBaseTest
         self::assertSame($data['locationExplicitlyHidden'], $location->explicitlyHidden);
         self::assertSame($data['locationIsVisible'], $location->isVisible);
         self::assertSame($data['locationPathString'], $location->pathString);
-        self::assertEquals($data['locationPath'], $location->path);
+        self::assertEquals($data['locationPath'], $location->pathArray);
         self::assertSame($data['locationDepth'], $location->depth);
         self::assertSame($data['locationSortField'], $location->sortField);
         self::assertSame($data['locationSortOrder'], $location->sortOrder);

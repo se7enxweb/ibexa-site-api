@@ -7,9 +7,9 @@ namespace Netgen\IbexaSiteApi\API\Values;
 use Ibexa\Contracts\Core\Repository\Values\ValueObject;
 
 /**
- * Site ContentInfo object provides meta information of the Site Content object.
+ * Site ContentInfo object provides meta-information of the Site Content object.
  *
- * Corresponds to Ibexa Repository ContentInfo object.
+ * Corresponds to the Ibexa Repository ContentInfo object.
  *
  * @see \Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo
  *
@@ -36,6 +36,4 @@ use Ibexa\Contracts\Core\Repository\Values\ValueObject;
  * @property-read \Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType $innerContentType
  * @property-read ?\Netgen\IbexaSiteApi\API\Values\Location $mainLocation
  */
-abstract class ContentInfo extends ValueObject
-{
-}
+abstract class ContentInfo extends ValueObject implements DebugInfo {}

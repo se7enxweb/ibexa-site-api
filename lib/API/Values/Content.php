@@ -9,10 +9,10 @@ use Ibexa\Contracts\Core\Repository\Values\ValueObject;
 use Pagerfanta\Pagerfanta;
 
 /**
- * Site Content object represents Ibexa Repository Content object in a current version
+ * Site Content object represents an Ibexa Repository Content object in a current version
  * and specific language.
  *
- * Corresponds to Ibexa Repository Content object.
+ * Corresponds to an Ibexa Repository Content object.
  *
  * @see \Ibexa\Contracts\Core\Repository\Values\Content\Content
  *
@@ -21,6 +21,8 @@ use Pagerfanta\Pagerfanta;
  * @property-read ?string $name
  * @property-read string $languageCode
  * @property-read bool $isVisible
+ * @property-read \Netgen\IbexaSiteApi\API\Values\Path $path
+ * @property-read \Netgen\IbexaSiteApi\API\Values\Url $url
  * @property-read \Netgen\IbexaSiteApi\API\Values\ContentInfo $contentInfo
  * @property-read \Netgen\IbexaSiteApi\API\Values\Field[]|\Netgen\IbexaSiteApi\API\Values\Fields $fields
  * @property-read ?\Netgen\IbexaSiteApi\API\Values\Location $mainLocation
@@ -32,10 +34,10 @@ use Pagerfanta\Pagerfanta;
  * @property-read \Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo $innerVersionInfo
  * @property-read \Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo $versionInfo
  */
-abstract class Content extends ValueObject
+abstract class Content extends ValueObject implements DebugInfo
 {
     /**
-     * Returns if content has the field with the given field definition $identifier.
+     * Returns if Content has the field with the given field definition $identifier.
      */
     abstract public function hasField(string $identifier): bool;
 
@@ -45,7 +47,7 @@ abstract class Content extends ValueObject
     abstract public function getField(string $identifier): Field;
 
     /**
-     * Returns if content has the field with the given field $id.
+     * Returns if Content has the field with the given field $id.
      */
     abstract public function hasFieldById(int $id): bool;
 
@@ -73,7 +75,7 @@ abstract class Content extends ValueObject
     abstract public function getFieldValueById(int $id): Value;
 
     /**
-     * Return an array of Locations, limited by optional $limit.
+     * Return an array of Locations, limited by an optional $limit.
      *
      * @return \Netgen\IbexaSiteApi\API\Values\Location[]
      */
@@ -111,7 +113,7 @@ abstract class Content extends ValueObject
     abstract public function getSudoFieldRelations(string $fieldDefinitionIdentifier, int $limit = 25): array;
 
     /**
-     * Return related Content from $fieldDefinitionIdentifier field,
+     * Return related Content from the given $fieldDefinitionIdentifier field,
      * optionally limited by a list of $contentTypeIdentifiers.
      *
      * @param string[] $contentTypeIdentifiers
@@ -141,12 +143,12 @@ abstract class Content extends ValueObject
     ): Pagerfanta;
 
     /**
-     * Return single related Location from $fieldDefinitionIdentifier field.
+     * Return a single related Location from $fieldDefinitionIdentifier field.
      */
     abstract public function getFieldRelationLocation(string $fieldDefinitionIdentifier): ?Location;
 
     /**
-     * Return single related Location from $fieldDefinitionIdentifier field using repository sudo.
+     * Return a single related Location from $fieldDefinitionIdentifier field using repository sudo.
      */
     abstract public function getSudoFieldRelationLocation(string $fieldDefinitionIdentifier): ?Location;
 
@@ -193,4 +195,106 @@ abstract class Content extends ValueObject
         int $maxPerPage = 25,
         int $currentPage = 1,
     ): Pagerfanta;
+
+    /**
+     * Return all reverse-related Content from $fieldDefinitionIdentifier.
+     *
+     * @return \Netgen\IbexaSiteApi\API\Values\Content[]
+     */
+    abstract public function getReverseFieldRelations(string $fieldDefinitionIdentifier, int $limit = 25): array;
+
+    /**
+     * Return all reverse-related Content from $fieldDefinitionIdentifier using repository sudo.
+     *
+     * @return \Netgen\IbexaSiteApi\API\Values\Content[]
+     */
+    abstract public function getSudoReverseFieldRelations(string $fieldDefinitionIdentifier, int $limit = 25): array;
+
+    /**
+     * Return reverse related Content from $fieldDefinitionIdentifier field,
+     * optionally limited by a list of $contentTypeIdentifiers.
+     *
+     * @param string[] $contentTypeIdentifiers
+     *
+     * @return \Pagerfanta\Pagerfanta Pagerfanta instance iterating over Site API Content items
+     */
+    abstract public function filterReverseFieldRelations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta;
+
+    /**
+     * Return reverse related Content from $fieldDefinitionIdentifier field using repository sudo,
+     * optionally limited by a list of $contentTypeIdentifiers.
+     *
+     * @param string[] $contentTypeIdentifiers
+     *
+     * @return \Pagerfanta\Pagerfanta Pagerfanta instance iterating over Site API Content items
+     */
+    abstract public function filterSudoReverseFieldRelations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta;
+
+    /**
+     * Return all reverse-related Locations from $fieldDefinitionIdentifier.
+     *
+     * @return \Netgen\IbexaSiteApi\API\Values\Location[]
+     */
+    abstract public function getReverseFieldRelationLocations(string $fieldDefinitionIdentifier, int $limit = 25): array;
+
+    /**
+     * Return all reverse-related Locations from $fieldDefinitionIdentifier using repository sudo.
+     *
+     * @return \Netgen\IbexaSiteApi\API\Values\Location[]
+     */
+    abstract public function getSudoReverseFieldRelationLocations(string $fieldDefinitionIdentifier, int $limit = 25): array;
+
+    /**
+     * Return reverse related Locations from $fieldDefinitionIdentifier field,
+     * optionally limited by a list of $contentTypeIdentifiers.
+     *
+     * @param string[] $contentTypeIdentifiers
+     *
+     * @return \Pagerfanta\Pagerfanta Pagerfanta instance iterating over Site API Locations
+     */
+    abstract public function filterReverseFieldRelationLocations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta;
+
+    /**
+     * Return reverse related Locations from $fieldDefinitionIdentifier field using repository sudo,
+     * optionally limited by a list of $contentTypeIdentifiers.
+     *
+     * @param string[] $contentTypeIdentifiers
+     *
+     * @return \Pagerfanta\Pagerfanta Pagerfanta instance iterating over Site API Locations
+     */
+    abstract public function filterSudoReverseFieldRelationLocations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta;
+
+    /**
+     * Return the absolute path for the Content.
+     *
+     * @see \Netgen\IbexaSiteApi\API\Routing\UrlGenerator::ABSOLUTE_PATH
+     */
+    abstract public function getPath(array $parameters = []): string;
+
+    /**
+     * Return absolute URL for the Content.
+     *
+     * @see \Netgen\IbexaSiteApi\API\Routing\UrlGenerator::ABSOLUTE_URL
+     */
+    abstract public function getUrl(array $parameters = []): string;
 }

@@ -13,7 +13,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content as RepoContent;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\ContentId;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LogicalAnd;
-use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause\Location\Path;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause\Location\Path as PathSortClause;
 use Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Contracts\Core\Repository\Values\User\User;
 use Netgen\IbexaSearchExtra\API\Values\Content\Query\Criterion\Visible;
@@ -22,6 +22,8 @@ use Netgen\IbexaSiteApi\API\Values\Content as APIContent;
 use Netgen\IbexaSiteApi\API\Values\ContentInfo as APIContentInfo;
 use Netgen\IbexaSiteApi\API\Values\Field as APIField;
 use Netgen\IbexaSiteApi\API\Values\Location as APILocation;
+use Netgen\IbexaSiteApi\API\Values\Path;
+use Netgen\IbexaSiteApi\API\Values\Url;
 use Netgen\IbexaSiteApi\Core\Site\DomainObjectMapper;
 use Netgen\IbexaSiteApi\Core\Site\Pagination\Pagerfanta\FilterAdapter;
 use Pagerfanta\Adapter\ArrayAdapter;
@@ -47,6 +49,8 @@ final class Content extends APIContent
     private ?APIContentInfo $contentInfo = null;
     private ?RepoContent $innerContent = null;
     private ?APILocation $internalMainLocation = null;
+    private ?Path $path = null;
+    private ?Url $url = null;
 
     private Site $site;
     private DomainObjectMapper $domainObjectMapper;
@@ -111,6 +115,8 @@ final class Content extends APIContent
             'modifier' => $this->getModifier(),
             'innerModifierUser' => $this->getInnerModifierUser(),
             'isVisible' => $this->getContentInfo()->isVisible,
+            'url' => $this->internalGetUrl(),
+            'path' => $this->internalGetPath(),
             default => parent::__get($property),
         };
     }
@@ -132,7 +138,8 @@ final class Content extends APIContent
             'innerOwnerUser',
             'modifier',
             'innerModifierUser',
-            'isVisible' => true,
+            'isVisible',
+            'url' => true,
             default => parent::__isset($property),
         };
     }
@@ -192,7 +199,7 @@ final class Content extends APIContent
                 new LocationQuery([
                     'filter' => new LogicalAnd($criteria),
                     'sortClauses' => [
-                        new Path(),
+                        new PathSortClause(),
                     ],
                 ]),
                 $this->site->getFilterService(),
@@ -344,6 +351,124 @@ final class Content extends APIContent
         );
     }
 
+    public function getReverseFieldRelations(string $fieldDefinitionIdentifier, int $limit = 25): array
+    {
+        return $this->site->getRelationService()->loadReverseFieldRelations(
+            $this,
+            $fieldDefinitionIdentifier,
+            [],
+            $limit,
+        );
+    }
+
+    public function getSudoReverseFieldRelations(string $fieldDefinitionIdentifier, int $limit = 25): array
+    {
+        return $this->repository->sudo(
+            fn () => $this->getReverseFieldRelations($fieldDefinitionIdentifier, $limit),
+        );
+    }
+
+    public function filterReverseFieldRelations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta {
+        $relations = $this->site->getRelationService()->loadReverseFieldRelations(
+            $this,
+            $fieldDefinitionIdentifier,
+            $contentTypeIdentifiers,
+        );
+
+        $pager = new Pagerfanta(new ArrayAdapter($relations));
+
+        $pager->setNormalizeOutOfRangePages(true);
+        $pager->setMaxPerPage($maxPerPage);
+        $pager->setCurrentPage($currentPage);
+
+        return $pager;
+    }
+
+    public function filterSudoReverseFieldRelations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta {
+        return $this->repository->sudo(
+            fn () => $this->filterReverseFieldRelations(
+                $fieldDefinitionIdentifier,
+                $contentTypeIdentifiers,
+                $maxPerPage,
+                $currentPage
+            ),
+        );
+    }
+
+    public function getReverseFieldRelationLocations(string $fieldDefinitionIdentifier, int $limit = 25): array
+    {
+        return $this->site->getRelationService()->loadReverseFieldRelationLocations(
+            $this,
+            $fieldDefinitionIdentifier,
+            [],
+            $limit,
+        );
+    }
+
+    public function getSudoReverseFieldRelationLocations(string $fieldDefinitionIdentifier, int $limit = 25): array
+    {
+        return $this->repository->sudo(
+            fn () => $this->getReverseFieldRelationLocations($fieldDefinitionIdentifier, $limit),
+        );
+    }
+
+    public function filterReverseFieldRelationLocations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta {
+        $relations = $this->site->getRelationService()->loadReverseFieldRelationLocations(
+            $this,
+            $fieldDefinitionIdentifier,
+            $contentTypeIdentifiers,
+        );
+
+        $pager = new Pagerfanta(new ArrayAdapter($relations));
+
+        $pager->setNormalizeOutOfRangePages(true);
+        $pager->setMaxPerPage($maxPerPage);
+        $pager->setCurrentPage($currentPage);
+
+        return $pager;
+    }
+
+    public function filterSudoReverseFieldRelationLocations(
+        string $fieldDefinitionIdentifier,
+        array $contentTypeIdentifiers = [],
+        int $maxPerPage = 25,
+        int $currentPage = 1,
+    ): Pagerfanta {
+        return $this->repository->sudo(
+            fn () => $this->filterReverseFieldRelationLocations(
+                $fieldDefinitionIdentifier,
+                $contentTypeIdentifiers,
+                $maxPerPage,
+                $currentPage
+            ),
+        );
+    }
+
+    public function getPath(array $parameters = []): string
+    {
+        return $this->internalGetPath()->getAbsolute($parameters);
+    }
+
+    public function getUrl(array $parameters = []): string
+    {
+        return $this->internalGetUrl()->get($parameters);
+    }
+
     private function getMainLocation(): ?APILocation
     {
         if ($this->internalMainLocation === null && $this->mainLocationId !== null) {
@@ -462,5 +587,42 @@ final class Content extends APIContent
         $this->isInnerModifierUserInitialized = true;
 
         return $this->innerModifierUser;
+    }
+
+    private function internalGetPath(): Path
+    {
+        if ($this->path === null) {
+            $this->path = $this->domainObjectMapper->mapPath($this);
+        }
+
+        return $this->path;
+    }
+
+    private function internalGetUrl(): Url
+    {
+        if ($this->url === null) {
+            $this->url = $this->domainObjectMapper->mapUrl($this);
+        }
+
+        return $this->url;
+    }
+
+    public function getDebugInfo(): array
+    {
+        return [
+            'id' => $this->id,
+            'mainLocationId' => $this->mainLocationId,
+            'name' => $this->name,
+            'languageCode' => $this->languageCode,
+            'isVisible' => $this->getContentInfo()->isVisible,
+            'url' => $this->getUrl(),
+            'path' => $this->getPath(),
+            'owner' => $this->getOwner(),
+            'modifier' => $this->getModifier(),
+            'mainLocation' => $this->getMainLocation(),
+            'locations' => $this->getLocations(),
+            'contentInfo' => $this->getContentInfo(),
+            'fields' => $this->fields,
+        ];
     }
 }

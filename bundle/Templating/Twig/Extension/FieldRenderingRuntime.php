@@ -14,14 +14,13 @@ use function sprintf;
 /**
  * Twig extension runtime for content fields rendering (view).
  */
-class FieldRenderingRuntime
+readonly class FieldRenderingRuntime
 {
     public function __construct(
-        private readonly Environment $environment,
-        private readonly FieldBlockRenderer $fieldBlockRenderer,
-        private readonly ParameterProviderRegistryInterface $parameterProviderRegistry,
-    ) {
-    }
+        private Environment $environment,
+        private FieldBlockRenderer $fieldBlockRenderer,
+        private ParameterProviderRegistryInterface $parameterProviderRegistry,
+    ) {}
 
     /**
      * Renders the HTML for a given field.

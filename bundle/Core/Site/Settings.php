@@ -16,15 +16,14 @@ final class Settings extends BaseSettings
 {
     public function __construct(
         private readonly ConfigResolverInterface $configResolver,
-    ) {
-    }
+    ) {}
 
     /**
      * @return bool|int|string[]
      *
      * @throws \Ibexa\Contracts\Core\Repository\Exceptions\PropertyNotFoundException
      */
-    public function __get(string $property)
+    public function __get(string $property): array|bool|int
     {
         return match ($property) {
             'prioritizedLanguages' => $this->configResolver->getParameter('languages'),

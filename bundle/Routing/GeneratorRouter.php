@@ -41,7 +41,7 @@ use function str_starts_with;
 /**
  * @final
  *
- * @internal do not use directly; use @router instead to keep the chain routing mechanism
+ * @internal do not use directly; use '@router' instead, to keep the chain routing mechanism
  */
 class GeneratorRouter implements ChainedRouterInterface, RequestMatcherInterface
 {
@@ -54,8 +54,7 @@ class GeneratorRouter implements ChainedRouterInterface, RequestMatcherInterface
         private readonly ConfigResolverInterface $configResolver,
         private RequestContext $requestContext,
         private readonly LoggerInterface $logger = new NullLogger(),
-    ) {
-    }
+    ) {}
 
     /** @noinspection PhpUnused */
     public function setSiteaccess(?SiteAccess $currentSiteAccess = null): void
@@ -249,9 +248,12 @@ class GeneratorRouter implements ChainedRouterInterface, RequestMatcherInterface
         }
 
         if (isset($parameters['locationId'])) {
-            return $this->repository->sudo(
+            /** @var APILocation $location */
+            $location = $this->repository->sudo(
                 fn (): APILocation => $this->repository->getLocationService()->loadLocation($parameters['locationId'], []),
             );
+
+            return $location;
         }
 
         $object = $parameters['content'] ?? null;
@@ -281,7 +283,8 @@ class GeneratorRouter implements ChainedRouterInterface, RequestMatcherInterface
 
     private function loadLocationByContentId(int $contentId): APILocation
     {
-        return $this->repository->sudo(
+        /** @var APILocation $location */
+        $location = $this->repository->sudo(
             function () use ($contentId): APILocation {
                 $contentInfo = $this->repository->getContentService()->loadContentInfo($contentId);
 
@@ -294,6 +297,8 @@ class GeneratorRouter implements ChainedRouterInterface, RequestMatcherInterface
                 return $this->repository->getLocationService()->loadLocation($contentInfo->mainLocationId, []);
             },
         );
+
+        return $location;
     }
 
     private function resolveLocationFromRouteObject(mixed $object): APILocation

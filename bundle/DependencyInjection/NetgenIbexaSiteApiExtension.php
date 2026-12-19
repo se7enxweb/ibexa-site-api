@@ -16,6 +16,7 @@ use function array_keys;
 use function file_get_contents;
 use function in_array;
 
+/** @noinspection PhpUnused */
 class NetgenIbexaSiteApiExtension extends Extension implements PrependExtensionInterface
 {
     public function getAlias(): string
@@ -23,11 +24,6 @@ class NetgenIbexaSiteApiExtension extends Extension implements PrependExtensionI
         return 'netgen_ibexa_site_api';
     }
 
-    /**
-     * {@inheritdoc}
-     *
-     * @return \Netgen\Bundle\IbexaSiteApiBundle\DependencyInjection\Configuration
-     */
     public function getConfiguration(array $config, ContainerBuilder $container): Configuration
     {
         return new Configuration($this->getAlias());
@@ -38,7 +34,7 @@ class NetgenIbexaSiteApiExtension extends Extension implements PrependExtensionI
         $activatedBundles = array_keys($container->getParameter('kernel.bundles'));
 
         $configuration = $this->getConfiguration($configs, $container);
-        $config = $this->processConfiguration($configuration, $configs);
+        $this->processConfiguration($configuration, $configs);
 
         $coreFileLocator = new FileLocator(__DIR__ . '/../../lib/Resources/config');
         $coreLoader = new Loader\YamlFileLoader($container, $coreFileLocator);

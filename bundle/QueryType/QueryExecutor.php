@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Netgen\Bundle\IbexaSiteApiBundle\QueryType;
 
+use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Core\QueryType\QueryTypeRegistry;
-use Ibexa\Contracts\Core\Repository\Repository;
 use Netgen\IbexaSearchExtra\Core\Pagination\Pagerfanta\BaseAdapter;
 use Netgen\IbexaSiteApi\API\FilterService;
 use Netgen\IbexaSiteApi\API\FindService;
@@ -23,15 +23,14 @@ use Pagerfanta\Pagerfanta;
  *
  * @internal do not depend on this service, it can be changed without warning
  */
-final class QueryExecutor
+final readonly class QueryExecutor
 {
     public function __construct(
-        private readonly QueryTypeRegistry $queryTypeRegistry,
-        private readonly FilterService $filterService,
-        private readonly FindService $findService,
-        private readonly Repository $repository,
-    ) {
-    }
+        private QueryTypeRegistry $queryTypeRegistry,
+        private FilterService $filterService,
+        private FindService $findService,
+        private Repository $repository,
+    ) {}
 
     /**
      * Execute the Query with the given $name and return the result.
@@ -85,14 +84,20 @@ final class QueryExecutor
         $query = $this->getQuery($queryDefinition);
 
         if ($query instanceof LocationQuery) {
-            return $this->repository->sudo(
+            /** @var SearchResult $searchResult */
+            $searchResult = $this->repository->sudo(
                 fn () => $this->getLocationResult($query, $queryDefinition),
             );
+
+            return $searchResult;
         }
 
-        return $this->repository->sudo(
+        /** @var SearchResult $searchResult */
+        $searchResult = $this->repository->sudo(
             fn () => $this->getContentResult($query, $queryDefinition),
         );
+
+        return $searchResult;
     }
 
     private function getPagerAdapter(QueryDefinition $queryDefinition): BaseAdapter

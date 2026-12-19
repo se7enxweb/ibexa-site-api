@@ -8,7 +8,7 @@ use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\LocationQuery;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query;
-use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Contracts\Core\Search\Capable;
 use Ibexa\Contracts\Core\Search\Handler;
@@ -24,15 +24,14 @@ use Netgen\IbexaSiteApi\API\FilterService;
  * Methods implemented here do not use $languageFilter argument since it is handled automatically
  * by the filter service itself.
  *
- * As for $filterOnUserPermissions, filter service doesn't support it, so it is simply ignored.
+ * As for $filterOnUserPermissions, the FilterService doesn't support it, so it is simply ignored.
  */
-final class FilterServiceAdapter implements SearchService
+final readonly class FilterServiceAdapter implements SearchService
 {
     public function __construct(
-        private readonly FilterService $filterService,
-        private readonly Handler $searchHandler,
-    ) {
-    }
+        private FilterService $filterService,
+        private Handler $searchHandler,
+    ) {}
 
     public function findContent(Query $query, array $languageFilter = [], bool $filterOnUserPermissions = true): SearchResult
     {
@@ -73,7 +72,7 @@ final class FilterServiceAdapter implements SearchService
         return $searchResult;
     }
 
-    public function findSingle(Criterion $filter, array $languageFilter = [], bool $filterOnUserPermissions = true): Content
+    public function findSingle(CriterionInterface $filter, array $languageFilter = [], bool $filterOnUserPermissions = true): Content
     {
         $query = new Query();
         $query->filter = $filter;
@@ -95,9 +94,7 @@ final class FilterServiceAdapter implements SearchService
         return $siteContent->innerContent;
     }
 
-    public function suggest(string $prefix, array $fieldPaths = [], int $limit = 10, ?Criterion $filter = null): void
-    {
-    }
+    public function suggest(string $prefix, array $fieldPaths = [], int $limit = 10, ?CriterionInterface $filter = null): void {}
 
     public function supports(int $capabilityFlag): bool
     {

@@ -20,12 +20,11 @@ use function is_object;
 use function is_string;
 use function mb_stripos;
 
-final class Resolver
+final readonly class Resolver
 {
     public function __construct(
-        private readonly RouterInterface $router,
-    ) {
-    }
+        private RouterInterface $router,
+    ) {}
 
     /**
      * Builds a path to the redirect target.
@@ -78,7 +77,7 @@ final class Resolver
                 $redirectConfig->getTargetParameters(),
                 $this->resolveReferenceType($redirectConfig),
             );
-        } catch (RouteNotFoundException|MissingMandatoryParametersException|InvalidParameterException $exception) {
+        } catch (InvalidParameterException|MissingMandatoryParametersException|RouteNotFoundException $exception) {
             throw new InvalidRedirectConfiguration($route, $exception);
         }
     }

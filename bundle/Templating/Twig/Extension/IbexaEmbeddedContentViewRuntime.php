@@ -9,12 +9,11 @@ use Netgen\Bundle\IbexaSiteApiBundle\View\ContentRenderer;
 /**
  * Twig extension runtime for Ibexa CMS embedded content view rendering.
  */
-class IbexaEmbeddedContentViewRuntime
+readonly class IbexaEmbeddedContentViewRuntime
 {
     public function __construct(
-        private readonly ContentRenderer $contentRenderer,
-    ) {
-    }
+        private ContentRenderer $contentRenderer,
+    ) {}
 
     /**
      * Renders the HTML for a given $content.

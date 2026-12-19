@@ -18,11 +18,10 @@ final class ParameterProcessor
         private readonly ExpressionLanguage $expressionLanguage,
         private readonly ConfigResolverInterface $configResolver,
         private readonly Provider $namedObjectProvider,
-    ) {
-    }
+    ) {}
 
     /**
-     * Return given $value processed with ExpressionLanguage if needed.
+     * Return the given $value processed with ExpressionLanguage if needed.
      *
      * Parameter $view is used to provide values for evaluation.
      */

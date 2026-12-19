@@ -9,11 +9,11 @@ use Ibexa\Core\MVC\Symfony\Routing\UrlAliasRouter as CoreUrlAliasRouter;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Do not use directly; use @router instead to keep the chain routing mechanism.
+ * Do not use directly; use @router instead, to keep the chain routing mechanism.
  */
 class UrlAliasRouter extends BaseUrlAliasRouter
 {
-    public const OVERRIDE_VIEW_ACTION = 'ng_content::viewAction';
+    public const string OVERRIDE_VIEW_ACTION = 'ng_content::viewAction';
 
     public function matchRequest(Request $request): array
     {

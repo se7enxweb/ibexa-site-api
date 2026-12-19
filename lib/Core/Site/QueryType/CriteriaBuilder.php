@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Netgen\IbexaSiteApi\Core\Site\QueryType;
 
-use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\ContentTypeIdentifier;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\DateMetadata;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\Field;
@@ -16,6 +15,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LogicalAnd;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\LogicalNot;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\ParentLocationId;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion\Subtree;
+use Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface;
 use InvalidArgumentException;
 use Netgen\IbexaSearchExtra\API\Values\Content\Query\Criterion\ObjectStateIdentifier;
 use Netgen\IbexaSearchExtra\API\Values\Content\Query\Criterion\SectionIdentifier;
@@ -42,7 +42,7 @@ final class CriteriaBuilder
      *
      * @param \Netgen\IbexaSiteApi\Core\Site\QueryType\CriterionDefinition[] $definitions
      *
-     * @return \Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion[]
+     * @return \Ibexa\Contracts\Core\Repository\Values\Content\Query\CriterionInterface[]
      */
     public function build(array $definitions): array
     {
@@ -51,7 +51,7 @@ final class CriteriaBuilder
         foreach ($definitions as $definition) {
             $criterion = $this->dispatchBuild($definition);
 
-            if ($criterion instanceof Criterion) {
+            if ($criterion instanceof CriterionInterface) {
                 $criteria[] = $criterion;
             }
         }
@@ -60,9 +60,9 @@ final class CriteriaBuilder
     }
 
     /**
-     * Build criterion $name from the given criterion $definition.
+     * Build the criterion from the given criterion $definition.
      */
-    private function dispatchBuild(CriterionDefinition $definition): ?Criterion
+    private function dispatchBuild(CriterionDefinition $definition): ?CriterionInterface
     {
         switch ($definition->name) {
             case 'content_type':
@@ -163,7 +163,7 @@ final class CriteriaBuilder
         return new LogicalNot($criterion);
     }
 
-    private function reduceCriteria(array $criteria): Criterion
+    private function reduceCriteria(array $criteria): CriterionInterface
     {
         if (count($criteria) === 1) {
             return reset($criteria);
@@ -231,19 +231,18 @@ final class CriteriaBuilder
         return new Subtree($definition->value);
     }
 
-    private function resolveTimeValues(mixed $valueOrValues): int|array
+    private function resolveTimeValues(mixed $valueOrValues): array|int
     {
         if (!is_array($valueOrValues)) {
             return $this->resolveTimeValue($valueOrValues);
         }
 
-        $returnValues = [];
-
-        foreach ($valueOrValues as $key => $value) {
-            $returnValues[$key] = $this->resolveTimeValue($value);
-        }
-
-        return $returnValues;
+        return array_map(
+            function ($value) {
+                return $this->resolveTimeValue($value);
+            },
+            $valueOrValues,
+        );
     }
 
     private function resolveTimeValue(int|string $value): int

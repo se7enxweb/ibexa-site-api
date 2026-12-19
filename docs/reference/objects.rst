@@ -38,7 +38,7 @@ their counterparts in Ibexa CMS Repository API. Main benefits they provide over 
 
 ``Content`` represents a Content item in the Ibexa CMS Repository.
 
-The first difference from Repository Content is that it exist it a single translation only, meaning
+The first difference from Repository Content is that it exist in a single translation only, meaning
 it contains the fields for only one translation. That will always be the translation to be rendered
 on the siteaccess. You won't need to choose the field in the correct translation, manually or
 through some kind of helper service. The Content's single translation is always the correct one.
@@ -434,6 +434,190 @@ Used to filter field relation Locations from the `Field`_ with the given ``$iden
 |                                        |                                                                                    |
 +----------------------------------------+------------------------------------------------------------------------------------+
 
+``getReverseFieldRelations``
+............................
+
+Used to get ``$limit`` reverse field relation Content items from the `Field`_ with the given ``$identifier``. Relations
+will be sorted as is defined by the relation field.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | 1. ``string $identifier``                                                          |
+|                                        | 2. ``int $limit = 25``                                                             |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | An array of reverse related `Content`_ items                                       |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Sorting method**                     | Sorted as is defined by the relation `Field`_                                      |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $relations = $content->getReverseFieldRelations('images', 10);                 |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set relations = content.reverseFieldRelations('images') %}                  |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``filterReverseFieldRelations``
+...............................
+
+Used to filter reverse field relation Content items from the `Field`_ with the given ``$identifier``.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | 1. ``string $identifier``                                                          |
+|                                        | 2. ``array $contentTypeIdentifiers = []``                                          |
+|                                        | 3. ``int $maxPerPage = 25``                                                        |
+|                                        | 4. ``int $currentPage = 1``                                                        |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | Pagerfanta instance with reverse related `Content`_ items                          |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $relations = $content->filterReverseFieldRelations(                            |
+|                                        |         'related_items',                                                           |
+|                                        |         ['images', 'videos'],                                                      |
+|                                        |         10,                                                                        |
+|                                        |         2                                                                          |
+|                                        |     );                                                                             |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set relations = content.filterReverseFieldRelations(                        |
+|                                        |         'related_items'                                                            |
+|                                        |         ['images', 'videos']                                                       |
+|                                        |         10,                                                                        |
+|                                        |         2                                                                          |
+|                                        |     ) %}                                                                           |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getReverseFieldRelationLocations``
+....................................
+
+Used to get ``$limit`` reverse field relation Locations from the `Field`_ with the given ``$identifier``. Relations
+will be sorted as is defined by the relation field.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | 1. ``string $identifier``                                                          |
+|                                        | 2. ``int $limit = 25``                                                             |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | An array of related `Location`_ items                                              |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Sorting method**                     | Sorted as is defined by the relation `Field`_                                      |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $relations = $content->getReverseFieldRelationLocations('images', 10);         |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set relations = content.reverseFieldRelationLocations('images') %}          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``filterReverseFieldRelationLocations``
+.......................................
+
+Used to filter reverse field relation Locations from the `Field`_ with the given ``$identifier``.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | 1. ``string $identifier``                                                          |
+|                                        | 2. ``array $contentTypeIdentifiers = []``                                          |
+|                                        | 3. ``int $maxPerPage = 25``                                                        |
+|                                        | 4. ``int $currentPage = 1``                                                        |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | Pagerfanta instance with reverse related `Location`_ items                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $relations = $content->filterReverseFieldRelationLocations(                    |
+|                                        |         'related_items',                                                           |
+|                                        |         ['images', 'videos'],                                                      |
+|                                        |         10,                                                                        |
+|                                        |         2                                                                          |
+|                                        |     );                                                                             |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set relations = content.filterReverseFieldRelationLocations(                |
+|                                        |         'related_items'                                                            |
+|                                        |         ['images', 'videos']                                                       |
+|                                        |         10,                                                                        |
+|                                        |         2                                                                          |
+|                                        |     ) %}                                                                           |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getPath``
+...........
+
+Return absolute URL path of Content's main Location.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``/netgen-stack-for-ibexa-ez-platform``                                            |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absolutePath = $content->getPath();                                           |
+|                                        |     $absolutePath = $content->getPath([                                            |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_path = content.path() %}                                       |
+|                                        |     {% set absolute_path = content.path({                                          |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getUrl``
+..........
+
+Return absolute URL of Content's main Location.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``https://netgen.io/netgen-stack-for-ibexa-ez-platform``                           |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absoluteUrl = $content->getUrl();                                             |
+|                                        |     $absoluteUrl = $content->getUrl([                                              |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_url = content.url() %}                                         |
+|                                        |     {% set absolute_url = content.url({                                            |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
 Properties
 ~~~~~~~~~~
 
@@ -472,6 +656,10 @@ Properties
 | ``$modifier``            | `Content`_          | Optional modifier user's Content object                                     |
 +--------------------------+---------------------+-----------------------------------------------------------------------------+
 | ``$innerModifierUser``   | ``User``            | Optional modifier user's Repository User object                             |
++--------------------------+---------------------+-----------------------------------------------------------------------------+
+| ``$path``                | `Path`_             | Content's Path object                                                       |
++--------------------------+---------------------+-----------------------------------------------------------------------------+
+| ``$url``                 | `Url`_              | Content's URL object                                                        |
 +--------------------------+---------------------+-----------------------------------------------------------------------------+
 
 ``ContentInfo``
@@ -526,6 +714,10 @@ Properties
 | ``$contentTypeName``        | ``string``     | Name of the Content Type                                 |
 +-----------------------------+----------------+----------------------------------------------------------+
 | ``$contentTypeDescription`` | ``string``     | Description of the Content Type                          |
++-----------------------------+----------------+----------------------------------------------------------+
+| ``$innerContentInfo``       | ``ContentInfo``| Ibexa's Repository ContentInfo object                    |
++-----------------------------+----------------+----------------------------------------------------------+
+| ``$innerContentType``       | ``ContentType``| Ibexa's Repository ContentType object                    |
 +-----------------------------+----------------+----------------------------------------------------------+
 | ``$mainLocation``           | `Location`_    | Content's main Location object                           |
 +-----------------------------+----------------+----------------------------------------------------------+
@@ -803,6 +995,72 @@ engines.
 |                                        |                                                                                    |
 +----------------------------------------+------------------------------------------------------------------------------------+
 
+``getPath``
+...........
+
+Return Location's absolute URL path.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``/netgen-stack-for-ibexa-ez-platform``                                            |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absolutePath = $location->getPath();                                          |
+|                                        |     $absolutePath = $location->getPath([                                           |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_path = location.path() %}                                      |
+|                                        |     {% set absolute_path = location.path({                                         |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getUrl``
+..........
+
+Return Location's absolute URL.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``https://netgen.io/netgen-stack-for-ibexa-ez-platform``                           |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absoluteUrl = $location->getUrl();                                            |
+|                                        |     $absoluteUrl = $location->getUrl([                                             |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_url = location.url() %}                                        |
+|                                        |     {% set absolute_url = location.url({                                           |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
 Properties
 ~~~~~~~~~~
 
@@ -852,3 +1110,247 @@ Properties
 +-----------------------+----------------+------------------------------------------------------------------------------------+
 | ``$content``          | `Content`_     | Content object (lazy loaded)                                                       |
 +-----------------------+----------------+------------------------------------------------------------------------------------+
+| ``$path``             | `Path`_        | Location's Path object                                                             |
++-----------------------+----------------+------------------------------------------------------------------------------------+
+| ``$url``              | `Url`_         | Location's URL object                                                              |
++-----------------------+----------------+------------------------------------------------------------------------------------+
+
+.. _path_object:
+
+``Path``
+--------
+
+Site ``Path`` represents `Content`_ or  `Location`_ URL path.
+
+.. note::
+
+    ``Path`` object can be casted to string, in which case it will return the absolute URL path.
+
+Methods
+~~~~~~~
+
+.. contents::
+    :depth: 1
+    :local:
+
+``getAbsolute``
+...............
+
+Return absolute URL path.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``/netgen-stack-for-ibexa-ez-platform``                                            |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absolutePath = (string) $content->path;                                       |
+|                                        |     $absolutePath = $content->path->getAbsolute();                                 |
+|                                        |     $absolutePath = $content->path->getAbsolute([                                  |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
+|                                        |     $absolutePath = (string) $location->path;                                      |
+|                                        |     $absolutePath = $location->path->getAbsolute();                                |
+|                                        |     $absolutePath = $location->path->getAbsolute([                                 |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_path = content.path %}                                         |
+|                                        |     {% set absolute_path = content.path.absolute %}                                |
+|                                        |     {% set absolute_path = content.path.absolute({                                 |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_path = location.path %}                                        |
+|                                        |     {% set absolute_path = location.path.absolute %}                               |
+|                                        |     {% set absolute_path = location.path.absolute({                                |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getNetwork``
+..............
+
+Return absolute URL path.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``//netgen.io/netgen-stack-for-ibexa-ez-platform``                                 |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $networkPath = $content->path->getNetwork();                                   |
+|                                        |     $networkPath = $content->path->getNetwork([                                    |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
+|                                        |     $networkPath = $location->path->getNetwork();                                  |
+|                                        |     $networkPath = $location->path->getNetwork([                                   |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set network_path = content.path.network %}                                  |
+|                                        |     {% set network_path = content.path.network({                                   |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
+|                                        |     {% set network_path = location.path.network %}                                 |
+|                                        |     {% set network_path = location.path.network({                                  |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+``getRelative``
+...............
+
+Return absolute URL path.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``../netgen-stack-for-ibexa-ez-platform``                                          |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $relativePath = $content->path->getRelative();                                 |
+|                                        |     $relativePath = $content->path->getRelative([                                  |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
+|                                        |     $relativePath = $location->path->getRelative();                                |
+|                                        |     $relativePath = $location->path->getRelative([                                 |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set relative_path = content.path.relative %}                                |
+|                                        |     {% set relative_path = content.path.relative({                                 |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
+|                                        |     {% set relative_path = location.path.relative %}                               |
+|                                        |     {% set relative_path = location.path.relative({                                |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+Properties
+~~~~~~~~~~
+
+Site ``Path`` has no publicly accessible properties.
+
+.. _url_object:
+
+``Url``
+-------
+
+Site ``Url`` represents `Content`_ or  `Location`_ URL.
+
+.. note::
+
+    ``Url`` object can be casted to string, in which case it will return the absolute URL.
+
+Methods
+~~~~~~~
+
+.. contents::
+    :depth: 1
+    :local:
+
+``get``
+.......
+
+Return absolute URL.
+
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Parameters**                         | ``array $parameters = []``                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Returns**                            | ``string``                                                                         |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example return value**               | ``https://netgen.io/netgen-stack-for-ibexa-ez-platform``                           |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in PHP**                     | .. code-block:: php                                                                |
+|                                        |                                                                                    |
+|                                        |     $absoluteUrl = (string) $content->url;                                         |
+|                                        |     $absoluteUrl = $content->url->get();                                           |
+|                                        |     $absoluteUrl = $content->url->get([                                            |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
+|                                        |     $absoluteUrl = (string) $location->url;                                        |
+|                                        |     $absoluteUrl = $location->url->get();                                          |
+|                                        |     $absoluteUrl = $location->url->get([                                           |
+|                                        |         'siteaccess' => 'admin',                                                   |
+|                                        |         'page' => 1,                                                               |
+|                                        |         '_fragment' => 'frag'                                                      |
+|                                        |     ]);                                                                            |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+| **Example in Twig**                    | .. code-block:: twig                                                               |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_url = content.url %}                                           |
+|                                        |     {% set absolute_url = content.url({                                            |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
+|                                        |     {% set absolute_url = location.url %}                                          |
+|                                        |     {% set absolute_url = location.url({                                           |
+|                                        |         siteaccess: 'admin',                                                       |
+|                                        |         page: 1,                                                                   |
+|                                        |         _fragment: 'frag'                                                          |
+|                                        |     }) %}                                                                          |
+|                                        |                                                                                    |
++----------------------------------------+------------------------------------------------------------------------------------+
+
+Properties
+~~~~~~~~~~
+
+Site ``Path`` has no publicly accessible properties.

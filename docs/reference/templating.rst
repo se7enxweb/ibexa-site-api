@@ -176,19 +176,36 @@ Basic usage
 
 - **Linking to a Location**
 
-  Linking is done using the ``ibexa_path()`` Twig function, same as before.
+  Linking can be done using the ``ibexa_path()`` Twig function, same as before.
 
   .. code-block:: twig
 
     <a href="{{ ibexa_path(location) }}">{{ location.content.name }}</a>
 
+  :ref:`Location<location_object>` object also contains :ref:`Url<url_object>` and :ref:`Path<path_object>` objects,
+  which enable generating links without using helper functions
+
+  .. code-block:: twig
+
+    <a href="{{ location.url }}">{{ location.content.name }}</a>
+    <a href="{{ location.path }}">{{ location.content.name }}</a>
+
 - **Linking to a Content**
 
   Linking to Content will create a link to Content's main Location.
+  It can be done using the ``ibexa_path()`` Twig function, same as before.
 
   .. code-block:: twig
 
     <a href="{{ ibexa_path(content) }}">{{ content.name }}</a>
+
+  :ref:`Content<content_object>`  object also contains :ref:`Url<url_object>` and :ref:`Path<path_object>` objects,
+  which enable generating links without using helper functions
+
+  .. code-block:: twig
+
+    <a href="{{ content.url }}">{{ content.name }}</a>
+    <a href="{{ content.path }}">{{ content.name }}</a>
 
 Working with Content fields
 ---------------------------
@@ -474,6 +491,54 @@ Content Field relations
 
     {{ pagerfanta( events, 'twitter_bootstrap' ) }}
 
+Content Field reverse relations
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **Accessing all field relations**
+
+  This is done by calling the method ``getReverseFieldRelations()``, also available as
+  ``reverseFieldRelations()`` in Twig. It returns an array of Content items and has two parameters:
+
+  1. **required** identifier of the reverse relation field
+  2. **optional** maximum number of items returned, by default ``25``
+
+  .. code-block:: twig
+
+    {% set reverse_related_articles = content.reverseFieldRelations('related_articles', 10) %}
+
+    <ul>
+    {% for article in reverse_related_articles %}
+        <li>
+            <a href="{{ ibexa_path(article) }}">{{ article.name }}</a>
+        </li>
+    {% endfor %}
+    </ul>
+
+- **Filtering through reverse field relations**
+
+  This is done by calling the method ``filterReverseFieldRelations()``, which returns a Pagerfanta
+  instance and has four parameters:
+
+  1. **required** identifier of the reverse relation field
+  2. **optional** array of ContentType identifiers that will be used to filter the result, by
+     default an empty array ``[]``
+  3. **optional** maximum number of items per page, by default ``25``
+  4. **optional** current page, by default ``1``
+
+  .. code-block:: twig
+
+    {% set articles = content.filterReverseFieldRelations('related_items', ['article'], 10, 1) %}
+
+    <ul>
+    {% for article in articles %}
+        <li>
+            <a href="{{ ibexa_path(article) }}">{{ article.name }}</a>
+        </li>
+    {% endfor %}
+    </ul>
+
+    {{ pagerfanta( events, 'twitter_bootstrap' ) }}
+
 Location children
 ~~~~~~~~~~~~~~~~~
 
@@ -520,7 +585,7 @@ Location children
 
   .. note::
 
-    If the Location doesn't contain any children, optionally limited by the the given ContentType,
+    If the Location doesn't contain any children, optionally limited by the given ContentType,
     the method will return ``null``. Make sure to check if that's the case.
 
 - **Filtering through Location's children**
