@@ -12,17 +12,17 @@
     "require": {
         "php": ">=8.4",
         "ext-dom": "*",
-        "ibexa/core": "~6.0.x-dev",
-        "ibexa/http-cache": "~6.0.x-dev",
-        "ibexa/fieldtype-richtext": "~6.0.x-dev",
-        "se7enxweb/ibexa-search-extra": "dev-ibexa6",
+        "ibexa/core": "^6.0",
+        "ibexa/http-cache": "^6.0",
+        "ibexa/fieldtype-richtext": "^6.0",
+        "se7enxweb/ibexa-search-extra": "^5.0",
         "twig/twig": "^3.22"
     },
     "require-dev": {
         "phpunit/phpunit": "^12.5",
         "matthiasnoback/symfony-dependency-injection-test": "^6.3",
-        "se7enxweb/tagsbundle": "dev-ibexa6",
-        "se7enxweb/ibexa-fieldtype-enhanced-link": "dev-ibexa6",
+        "se7enxweb/tagsbundle": "^7.0",
+        "se7enxweb/ibexa-fieldtype-enhanced-link": "^3.0",
         "composer/package-versions-deprecated": "^1.11"
     },
     "replace": {
