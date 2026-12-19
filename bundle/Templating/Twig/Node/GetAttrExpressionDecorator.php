@@ -103,9 +103,12 @@ final class GetAttrExpressionDecorator extends GetAttrExpression
         return $this->decoratedExpression->hasAttribute($name);
     }
 
-    public function getAttribute(string $name)
+    /**
+     * Twig 3.15 added the optional $default argument; older Twig versions ignore it.
+     */
+    public function getAttribute($name, $default = null)
     {
-        return $this->decoratedExpression->getAttribute($name);
+        return $this->decoratedExpression->getAttribute($name, $default);
     }
 
     public function setAttribute(string $name, $value): void
