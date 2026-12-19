@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Netgen\Bundle\IbexaSiteApiBundle\Templating\Twig\Extension;
 
+use DateTimeImmutable;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidVariationException;
 use Ibexa\Contracts\Core\Variation\Values\Variation;
 use Ibexa\Contracts\Core\Variation\VariationHandler;
@@ -65,6 +66,15 @@ readonly class ImageRuntime
             );
         }
 
-        return new Variation();
+        // Ibexa 6 types the properties of Variation, so the empty variation sets each of them: reading an
+        // unset typed property is an error, and templates read uri even when no variation could be made.
+        return new Variation([
+            'fileSize' => 0,
+            'mimeType' => '',
+            'fileName' => '',
+            'dirPath' => '',
+            'uri' => '',
+            'lastModified' => new DateTimeImmutable('@0'),
+        ]);
     }
 }

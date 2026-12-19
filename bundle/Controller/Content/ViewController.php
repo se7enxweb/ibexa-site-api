@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Netgen\Bundle\IbexaSiteApiBundle\Controller\Content;
 
 use Ibexa\Core\MVC\Symfony\Controller\Controller;
+use Symfony\Component\HttpKernel\Attribute\AsController;
 use Netgen\Bundle\IbexaSiteApiBundle\View\ContentView;
 
 /**
  * This controller provides the content view feature.
  */
+#[AsController]
 class ViewController extends Controller
 {
     /**

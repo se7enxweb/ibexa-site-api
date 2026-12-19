@@ -206,7 +206,7 @@ readonly class ContentViewBuilder implements ViewBuilder
      */
     private function isEmbed(array $parameters): bool
     {
-        if ($parameters['_controller'] === 'ng_content:embedAction') {
+        if ($parameters['_controller'] === 'ng_content::embedAction') {
             return true;
         }
 
