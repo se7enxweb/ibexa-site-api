@@ -11,6 +11,12 @@ jobs:
     tests:
         name: ${{ matrix.php }} ${{ matrix.coverage }} ${{ matrix.kernel }}
         runs-on: ubuntu-latest
+        # The dependencies this release line supports include versions that
+        # Packagist's advisory list now blocks (lcobucci/jwt 4, guzzle 6, old
+        # Twig). Blocking is switched off for the test install in CI only;
+        # projects installing this package are unaffected.
+        env:
+            COMPOSER_NO_SECURITY_BLOCKING: 1
 
         strategy:
             fail-fast: false
@@ -24,7 +30,7 @@ jobs:
                       coverage: 'integration'
 
         steps:
-            - uses: actions/checkout@v2
+            - uses: actions/checkout@v4
               with:
                   fetch-depth: 2
             - uses: shivammathur/setup-php@v2
@@ -38,4 +44,8 @@ jobs:
             - run: composer validate --strict
             - run: composer update --prefer-dist
             - run: vendor/bin/phpunit -c ${{ matrix.phpunit }} --colors=always --coverage-clover=coverage.xml
-            - run: bash <(curl -s https://codecov.io/bash) -F ${{ matrix.coverage }}
+            - name: Upload coverage to Codecov
+              uses: codecov/codecov-action@v3
+              with:
+                  token: ${{ secrets.CODECOV_TOKEN }}
+                  flags: ${{ matrix.coverage }}
