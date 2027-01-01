@@ -6,7 +6,7 @@
 {% else %}
     {{ render(
         controller(
-            'ng_content:embedAction', {
+            'ng_content::embedAction', {
                 'contentId': content.id,
                 'locationId': location.id,
                 'viewType': app.request.attributes.get('viewType')
