@@ -6,10 +6,12 @@ namespace Netgen\Bundle\IbexaSiteApiBundle\Controller\Content;
 
 use Ibexa\Core\MVC\Symfony\Controller\Controller;
 use Netgen\Bundle\IbexaSiteApiBundle\View\ContentView;
+use Symfony\Component\HttpKernel\Attribute\AsController;
 
 /**
  * This controller provides the content view feature.
  */
+#[AsController]
 class ViewController extends Controller
 {
     /**

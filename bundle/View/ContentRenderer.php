@@ -70,7 +70,7 @@ final readonly class ContentRenderer
         $baseParameters = [
             'viewType' => $viewType,
             'layout' => false,
-            '_controller' => 'ng_content:embedAction',
+            '_controller' => 'ng_content::embedAction',
         ];
 
         try {
@@ -125,7 +125,7 @@ final readonly class ContentRenderer
         $baseParameters = [
             'viewType' => $viewType,
             'layout' => false,
-            '_controller' => 'ibexa_content:embedAction',
+            '_controller' => 'ibexa_content::embedAction',
         ];
 
         try {
